@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="640" viewBox="0 0 980 640" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="980" height="640" rx="14" fill="#ffffff" stroke="#e5e7eb"/>
+<text x="30.0" y="40.0" font-size="23" fill="#1f2937" font-weight="700" text-anchor="start">naga-debounce: one click-and-hold with a worn switch</text>
+<text x="30.0" y="64.0" font-size="13" fill="#6b7280" font-weight="normal" text-anchor="start">Press goes through instantly. Release is held back 30 ms; any bounce inside that window is swallowed.</text>
+<text x="30.0" y="100.0" font-size="13" fill="#1f2937" font-weight="600" text-anchor="start">1. RAW SWITCH  —  chatter on press, glitch releases while held, bounce on release</text>
+<rect x="150.0" y="110" width="34.7" height="74" fill="#fee2e2" opacity="0.85" rx="3"/>
+<text x="187.6" y="204.0" font-size="11" fill="#dc2626" font-weight="600" text-anchor="start">phantom clicks</text>
+<rect x="580.4" y="110" width="31.8" height="74" fill="#fee2e2" opacity="0.85" rx="3"/>
+<text x="525.6" y="204.0" font-size="11" fill="#dc2626" font-weight="600" text-anchor="start">hold glitches</text>
+<rect x="768.2" y="110" width="26.0" height="74" fill="#fee2e2" opacity="0.85" rx="3"/>
+<text x="771.1" y="204.0" font-size="11" fill="#dc2626" font-weight="600" text-anchor="start">release bounce</text>
+<polyline points="150.0,176.0 150.0,118.0 161.6,118.0 161.6,176.0 167.3,176.0 167.3,118.0 176.0,118.0 176.0,176.0 181.8,176.0 181.8,118.0 583.3,118.0 583.3,176.0 592.0,176.0 592.0,118.0 600.7,118.0 600.7,176.0 609.3,176.0 609.3,118.0 771.1,118.0 771.1,176.0 781.2,176.0 781.2,118.0 791.3,118.0 791.3,176.0 892.4,176.0" fill="none" stroke="#2563eb" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="30.0" y="226.0" font-size="13" fill="#1f2937" font-weight="600" text-anchor="start">2. BEFORE  —  the OS receives every edge</text>
+<polyline points="150.0,302.0 150.0,244.0 161.6,244.0 161.6,302.0 167.3,302.0 167.3,244.0 176.0,244.0 176.0,302.0 181.8,302.0 181.8,244.0 583.3,244.0 583.3,302.0 592.0,302.0 592.0,244.0 600.7,244.0 600.7,302.0 609.3,302.0 609.3,244.0 771.1,244.0 771.1,302.0 781.2,302.0 781.2,244.0 791.3,244.0 791.3,302.0 892.4,302.0" fill="none" stroke="#dc2626" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 150.0 308 q 15.9 10 31.8 0" fill="none" stroke="#dc2626" stroke-width="1.4"/>
+<text x="150.0" y="334.0" font-size="11" fill="#dc2626" font-weight="600" text-anchor="start">double-click</text>
+<path d="M 580.4 308 q 15.9 10 31.8 0" fill="none" stroke="#dc2626" stroke-width="1.4"/>
+<text x="489.4" y="334.0" font-size="11" fill="#dc2626" font-weight="600" text-anchor="start">hold dropped</text>
+<path d="M 768.2 308 q 13.0 10 26.0 0" fill="none" stroke="#dc2626" stroke-width="1.4"/>
+<text x="756.7" y="334.0" font-size="11" fill="#dc2626" font-weight="600" text-anchor="start">extra clicks</text>
+<text x="30.0" y="374.0" font-size="13" fill="#1f2937" font-weight="600" text-anchor="start">3. AFTER  —  naga-debounce output</text>
+<rect x="791.3" y="384" width="43.3" height="74" fill="#dcfce7" rx="3"/>
+<polyline points="150.0,450.0 150.0,392.0 834.7,392.0 834.7,450.0 935.8,450.0" fill="none" stroke="#16a34a" stroke-width="3.0" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="791.3" y1="384" x2="791.3" y2="458" stroke="#16a34a" stroke-width="1.2" stroke-dasharray="3 3"/>
+<line x1="834.7" y1="384" x2="834.7" y2="458" stroke="#16a34a" stroke-width="1.2" stroke-dasharray="3 3"/>
+<circle cx="150.0" cy="392" r="4.5" fill="#16a34a"/>
+<text x="150.0" y="478.0" font-size="11" fill="#16a34a" font-weight="600" text-anchor="start">press forwarded immediately (0 ms delay)</text>
+<text x="438.9" y="376.0" font-size="11" fill="#16a34a" font-weight="600" text-anchor="start">all chatter swallowed, hold stays held</text>
+<text x="834.7" y="376.0" font-size="11" fill="#16a34a" font-weight="600" text-anchor="end">release at 474 ms</text>
+<text x="813.0" y="478.0" font-size="11" fill="#16a34a" font-weight="600" text-anchor="middle">30 ms window</text>
+<text x="150.0" y="500.0" font-size="12" fill="#1f2937" font-weight="600" text-anchor="start">Result: 1 press, 1 continuous hold, 1 release  (no phantom double-click, no dropped drag)</text>
+<line x1="150.0" y1="524" x2="930.0" y2="524" stroke="#9ca3af" stroke-width="1.2"/>
+<line x1="150.0" y1="524" x2="150.0" y2="531" stroke="#9ca3af" stroke-width="1.2"/>
+<text x="150.0" y="546.0" font-size="11" fill="#6b7280" font-weight="normal" text-anchor="middle">0 ms</text>
+<line x1="222.2" y1="524" x2="222.2" y2="528" stroke="#9ca3af" stroke-width="1.2"/>
+<line x1="294.4" y1="524" x2="294.4" y2="531" stroke="#9ca3af" stroke-width="1.2"/>
+<text x="294.4" y="546.0" font-size="11" fill="#6b7280" font-weight="normal" text-anchor="middle">100 ms</text>
+<line x1="366.7" y1="524" x2="366.7" y2="528" stroke="#9ca3af" stroke-width="1.2"/>
+<line x1="438.9" y1="524" x2="438.9" y2="531" stroke="#9ca3af" stroke-width="1.2"/>
+<text x="438.9" y="546.0" font-size="11" fill="#6b7280" font-weight="normal" text-anchor="middle">200 ms</text>
+<line x1="511.1" y1="524" x2="511.1" y2="528" stroke="#9ca3af" stroke-width="1.2"/>
+<line x1="583.3" y1="524" x2="583.3" y2="531" stroke="#9ca3af" stroke-width="1.2"/>
+<text x="583.3" y="546.0" font-size="11" fill="#6b7280" font-weight="normal" text-anchor="middle">300 ms</text>
+<line x1="655.6" y1="524" x2="655.6" y2="528" stroke="#9ca3af" stroke-width="1.2"/>
+<line x1="727.8" y1="524" x2="727.8" y2="531" stroke="#9ca3af" stroke-width="1.2"/>
+<text x="727.8" y="546.0" font-size="11" fill="#6b7280" font-weight="normal" text-anchor="middle">400 ms</text>
+<line x1="800.0" y1="524" x2="800.0" y2="528" stroke="#9ca3af" stroke-width="1.2"/>
+<line x1="872.2" y1="524" x2="872.2" y2="531" stroke="#9ca3af" stroke-width="1.2"/>
+<text x="872.2" y="546.0" font-size="11" fill="#6b7280" font-weight="normal" text-anchor="middle">500 ms</text>
+<rect x="30" y="562" width="920" height="60" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="46.0" y="584.0" font-size="12" fill="#1f2937" font-weight="700" text-anchor="start">RULE   press → emit immediately      release → start 30 ms timer</text>
+<text x="46.0" y="606.0" font-size="12" fill="#1f2937" font-weight="normal" text-anchor="start">press inside timer → cancel release + swallow press (hold survives, chatter becomes one click)      timer expires → emit release</text>
+</svg>

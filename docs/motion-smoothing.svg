@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="330" viewBox="0 0 980 330" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="980" height="330" rx="14" fill="#ffffff" stroke="#e5e7eb"/>
+<text x="30.0" y="38.0" font-size="19" fill="#1f2937" font-weight="700" text-anchor="start">Optional bad-surface fix: 3-sample motion smoothing (--surface-fix)</text>
+<text x="30.0" y="60.0" font-size="12" fill="#6b7280" font-weight="normal" text-anchor="start">A single 90-count sensor spike on a poor surface is spread across 3 samples; total displacement stays exact.</text>
+<text x="70.0" y="96.0" font-size="13" fill="#1f2937" font-weight="600" text-anchor="start">RAW sensor events (one 90-count spike)</text>
+<rect x="70" y="250.0" width="34" height="0.0" fill="#dc2626" rx="4"/>
+<text x="87.0" y="244.0" font-size="11" fill="#1f2937" font-weight="normal" text-anchor="middle">0</text>
+<rect x="118" y="250.0" width="34" height="0.0" fill="#dc2626" rx="4"/>
+<text x="135.0" y="244.0" font-size="11" fill="#1f2937" font-weight="normal" text-anchor="middle">0</text>
+<rect x="166" y="130.0" width="34" height="120.0" fill="#dc2626" rx="4"/>
+<text x="183.0" y="124.0" font-size="11" fill="#1f2937" font-weight="normal" text-anchor="middle">90</text>
+<rect x="214" y="250.0" width="34" height="0.0" fill="#dc2626" rx="4"/>
+<text x="231.0" y="244.0" font-size="11" fill="#1f2937" font-weight="normal" text-anchor="middle">0</text>
+<rect x="262" y="250.0" width="34" height="0.0" fill="#dc2626" rx="4"/>
+<text x="279.0" y="244.0" font-size="11" fill="#1f2937" font-weight="normal" text-anchor="middle">0</text>
+<rect x="310" y="250.0" width="34" height="0.0" fill="#dc2626" rx="4"/>
+<text x="327.0" y="244.0" font-size="11" fill="#1f2937" font-weight="normal" text-anchor="middle">0</text>
+<rect x="358" y="250.0" width="34" height="0.0" fill="#dc2626" rx="4"/>
+<text x="375.0" y="244.0" font-size="11" fill="#1f2937" font-weight="normal" text-anchor="middle">0</text>
+<line x1="62" y1="250" x2="400" y2="250" stroke="#9ca3af" stroke-width="1.2"/>
+<text x="70.0" y="270.0" font-size="11" fill="#6b7280" font-weight="normal" text-anchor="start">per-event X delta</text>
+<text x="440.0" y="190.0" font-size="34" fill="#6b7280" font-weight="700" text-anchor="start">→</text>
+<text x="540.0" y="96.0" font-size="13" fill="#1f2937" font-weight="600" text-anchor="start">AFTER --surface-fix (3-sample average)</text>
+<rect x="540" y="250.0" width="34" height="0.0" fill="#16a34a" rx="4"/>
+<text x="557.0" y="244.0" font-size="11" fill="#1f2937" font-weight="normal" text-anchor="middle">0</text>
+<rect x="588" y="250.0" width="34" height="0.0" fill="#16a34a" rx="4"/>
+<text x="605.0" y="244.0" font-size="11" fill="#1f2937" font-weight="normal" text-anchor="middle">0</text>
+<rect x="636" y="210.0" width="34" height="40.0" fill="#16a34a" rx="4"/>
+<text x="653.0" y="204.0" font-size="11" fill="#1f2937" font-weight="normal" text-anchor="middle">30</text>
+<rect x="684" y="210.0" width="34" height="40.0" fill="#16a34a" rx="4"/>
+<text x="701.0" y="204.0" font-size="11" fill="#1f2937" font-weight="normal" text-anchor="middle">30</text>
+<rect x="732" y="210.0" width="34" height="40.0" fill="#16a34a" rx="4"/>
+<text x="749.0" y="204.0" font-size="11" fill="#1f2937" font-weight="normal" text-anchor="middle">30</text>
+<rect x="780" y="250.0" width="34" height="0.0" fill="#16a34a" rx="4"/>
+<text x="797.0" y="244.0" font-size="11" fill="#1f2937" font-weight="normal" text-anchor="middle">0</text>
+<rect x="828" y="250.0" width="34" height="0.0" fill="#16a34a" rx="4"/>
+<text x="845.0" y="244.0" font-size="11" fill="#1f2937" font-weight="normal" text-anchor="middle">0</text>
+<line x1="532" y1="250" x2="870" y2="250" stroke="#9ca3af" stroke-width="1.2"/>
+<text x="540.0" y="270.0" font-size="11" fill="#6b7280" font-weight="normal" text-anchor="start">per-event X delta</text>
+<text x="30.0" y="308.0" font-size="12" fill="#6b7280" font-weight="normal" text-anchor="start">Use --smooth N for a different window. Off by default; combine with button debounce in the same run.</text>
+</svg>
