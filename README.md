@@ -66,6 +66,13 @@ python3 mouse_debounce.py
 
 # Razer Naga Trinity example, with bad-surface motion smoothing
 python3 mouse_debounce.py --device /dev/input/event2 --surface-fix
+
+# Save a screenshot of the area around the cursor on every (debounced) left click
+python3 mouse_debounce.py --capture shots
+
+# Capture on middle click, 320x200 area, 100 ms after release
+python3 mouse_debounce.py --capture shots --capture-button middle \
+    --capture-size 320x200 --capture-on release --capture-delay-ms 100
 ```
 
 Stop with `Ctrl+C`; the physical mouse is restored automatically.
@@ -82,6 +89,11 @@ If you replug the mouse, its `/dev/input/eventN` number may change — just reru
 | `--buttons LIST` | `left,right,middle,side,extra,forward,back,task` | Buttons to debounce |
 | `--smooth N` | `0` (off) | Moving-average window for X/Y motion |
 | `--surface-fix` | off | Shortcut for `--smooth 3` |
+| `--capture DIR` (alias `--snapshot DIR`) | off | Capture a screenshot around the cursor into `DIR` |
+| `--capture-button BTN` | `left` | Button(s) that trigger a capture: `left`, `right`, `middle`, `side`, `extra`, `forward`, `back`, comma-separated, or `any` |
+| `--capture-size WxH` | `240x160` | Size of the captured area around the cursor |
+| `--capture-on press\|release` | `press` | Capture on the debounced press or release edge |
+| `--capture-delay-ms MS` | `0` | Wait MS before taking the screenshot (non-blocking) |
 | `--list` | — | List matching mouse devices and exit |
 
 ## Bonus: bad-surface motion fix
@@ -96,6 +108,29 @@ precision movement is not lost.
 
 Use `--smooth N` to pick another window. It is off by default and works
 together with button debounce in the same run.
+
+## Cursor-area screenshots (`--capture`)
+
+Add `--capture FOLDER` to save a PNG of the screen area around the mouse
+pointer whenever a chosen button is clicked. The directory is created if it
+does not exist, and each file is named with timestamp, sequence number, and
+button:
+
+```
+shots/20261221-165058-959_000_left.png
+```
+
+- `--capture-button left` (default) — trigger on left click; use
+  `right`, `middle`, `side`, `extra`, or `any` for others.
+- `--capture-size 240x160` — area centered on the pointer, clamped to the
+  monitor edges.
+- `--capture-on press|release` — capture on the debounced press or the clean
+  release edge.
+- `--capture-delay-ms 100` — optional non-blocking delay so the UI has time to
+  react to your click before the screenshot is taken.
+
+Uses X11 (or XWayland) to read the pointer position and `mss` or Pillow to grab
+the image.
 
 ## Tests
 

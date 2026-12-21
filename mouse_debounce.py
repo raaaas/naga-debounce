@@ -20,6 +20,10 @@ Usage:
 """
 
 import argparse
+import ctypes
+import ctypes.util
+import datetime
+import os
 import select
 import signal
 import sys
@@ -218,6 +222,208 @@ def parse_buttons(spec):
     return codes
 
 
+def button_name_for(code):
+    for name, btn_code in BUTTON_CODES.items():
+        if btn_code == code:
+            return name
+    return str(code)
+
+
+def parse_capture_buttons(spec):
+    """Parse --capture-button; 'any' selects all known mouse buttons."""
+    if spec.strip().lower() == "any":
+        return set(BUTTON_CODES.values())
+    return set(parse_buttons(spec))
+
+
+def region_around(cx, cy, width, height, bounds):
+    """Return (left, top, width, height) of a box centered on (cx, cy).
+
+    bounds is (origin_x, origin_y, screen_w, screen_h); the box is clamped so
+    it never leaves the screen.
+    """
+    ox, oy, sw, sh = bounds
+    w = max(1, min(int(width), int(sw)))
+    h = max(1, min(int(height), int(sh)))
+    left = int(cx) - w // 2
+    top = int(cy) - h // 2
+    left = max(ox, min(left, ox + sw - w))
+    top = max(oy, min(top, oy + sh - h))
+    return left, top, w, h
+
+
+def snapshot_filename(directory, when, button, seq=0):
+    stamp = when.strftime("%Y%m%d-%H%M%S") + f"-{when.microsecond // 1000:03d}"
+    return os.path.join(directory, f"{stamp}_{seq:03d}_{button}.png")
+
+
+def _get_cursor_pos_x11():
+    """Query the X server for the pointer position; returns (x, y) or None."""
+    try:
+        lib_name = ctypes.util.find_library("X11") or "libX11.so.6"
+        x11 = ctypes.CDLL(lib_name)
+        x11.XOpenDisplay.restype = ctypes.c_void_p
+        x11.XOpenDisplay.argtypes = [ctypes.c_char_p]
+        x11.XDefaultRootWindow.restype = ctypes.c_ulong
+        x11.XDefaultRootWindow.argtypes = [ctypes.c_void_p]
+        x11.XQueryPointer.restype = ctypes.c_int
+        x11.XQueryPointer.argtypes = [
+            ctypes.c_void_p,
+            ctypes.c_ulong,
+            ctypes.POINTER(ctypes.c_ulong),
+            ctypes.POINTER(ctypes.c_ulong),
+            ctypes.POINTER(ctypes.c_int),
+            ctypes.POINTER(ctypes.c_int),
+            ctypes.POINTER(ctypes.c_int),
+            ctypes.POINTER(ctypes.c_int),
+            ctypes.POINTER(ctypes.c_uint),
+        ]
+        x11.XCloseDisplay.argtypes = [ctypes.c_void_p]
+
+        display = x11.XOpenDisplay(None)
+        if not display:
+            return None
+        try:
+            root = x11.XDefaultRootWindow(display)
+            root_ret = ctypes.c_ulong()
+            child_ret = ctypes.c_ulong()
+            root_x = ctypes.c_int()
+            root_y = ctypes.c_int()
+            win_x = ctypes.c_int()
+            win_y = ctypes.c_int()
+            mask = ctypes.c_uint()
+            ok = x11.XQueryPointer(
+                display,
+                root,
+                ctypes.byref(root_ret),
+                ctypes.byref(child_ret),
+                ctypes.byref(root_x),
+                ctypes.byref(root_y),
+                ctypes.byref(win_x),
+                ctypes.byref(win_y),
+                ctypes.byref(mask),
+            )
+            if not ok:
+                return None
+            return int(root_x.value), int(root_y.value)
+        finally:
+            x11.XCloseDisplay(display)
+    except Exception:
+        return None
+
+
+def get_cursor_pos():
+    pos = _get_cursor_pos_x11()
+    if pos is not None:
+        return pos
+    # Fallback for Wayland/XWayland setups where xdotool can ask the compositor.
+    try:
+        import subprocess
+
+        out = subprocess.check_output(
+            ["xdotool", "getmouselocation", "--shell"], stderr=subprocess.DEVNULL
+        ).decode()
+        vals = dict(
+            line.split("=", 1) for line in out.strip().splitlines() if "=" in line
+        )
+        return int(vals["X"]), int(vals["Y"])
+    except Exception:
+        return None
+
+
+class ScreenCapturer:
+    """Capture a screenshot around the mouse pointer into a directory."""
+
+    def __init__(self, directory, width=240, height=160):
+        self.directory = directory
+        self.width = int(width)
+        self.height = int(height)
+        self.seq = 0
+        os.makedirs(self.directory, exist_ok=True)
+
+    def capture(self, button="mouse"):
+        pos = get_cursor_pos()
+        if pos is None:
+            raise RuntimeError(
+                "Cannot determine pointer position (X11/XWayland required)"
+            )
+        cx, cy = pos
+
+        try:
+            import mss
+            import mss.tools
+        except ImportError:
+            mss = None
+
+        when = datetime.datetime.now()
+        path = snapshot_filename(self.directory, when, button, self.seq)
+        self.seq += 1
+
+        if mss is not None:
+            with mss.mss() as sct:
+                monitors = sct.monitors
+                mon = monitors[0]
+                for candidate in monitors[1:]:
+                    if (
+                        candidate["left"] <= cx < candidate["left"] + candidate["width"]
+                        and candidate["top"] <= cy < candidate["top"] + candidate["height"]
+                    ):
+                        mon = candidate
+                        break
+                left, top, w, h = region_around(
+                    cx - mon["left"],
+                    cy - mon["top"],
+                    self.width,
+                    self.height,
+                    (0, 0, mon["width"], mon["height"]),
+                )
+                left += mon["left"]
+                top += mon["top"]
+                raw = sct.grab({"left": left, "top": top, "width": w, "height": h})
+                try:
+                    from PIL import Image
+                except ImportError:
+                    mss.tools.to_png(raw.rgb, raw.size, output=path)
+                else:
+                    Image.frombytes("RGB", raw.size, raw.rgb).save(path)
+        else:
+            try:
+                from PIL import ImageGrab
+            except ImportError:
+                raise RuntimeError(
+                    "Screenshot capture needs either the 'mss' or 'Pillow' package"
+                )
+            screen_w, screen_h = 1 << 16, 1 << 16
+            # ImageGrab can only clip to all_screens bounds if we know them;
+            # ask for the full virtual screen size first.
+            try:
+                full = ImageGrab.grab()
+                screen_w, screen_h = full.size
+            except Exception:
+                full = None
+            left, top, w, h = region_around(
+                cx, cy, self.width, self.height, (0, 0, screen_w, screen_h)
+            )
+            if full is not None:
+                img = full.crop((left, top, left + w, top + h))
+            else:
+                img = ImageGrab.grab(bbox=(left, top, left + w, top + h))
+            img.save(path)
+
+        return path
+
+
+def parse_capture_size(spec):
+    try:
+        w_s, h_s = spec.lower().split("x")
+        w, h = int(w_s), int(h_s)
+        if w <= 0 or h <= 0:
+            raise ValueError
+        return w, h
+    except Exception:
+        raise SystemExit(f"Invalid --capture-size {spec!r}; expected WxH like 240x160")
+
+
 def emit_frame(ui, events):
     if not events:
         return
@@ -262,15 +468,62 @@ def run(args):
             file=sys.stderr,
         )
 
+        capture_enabled = bool(args.capture_dir)
+        pending_captures = []
+        capture_codes = set()
+        capture_value = 1
+        if capture_enabled:
+            cap_w, cap_h = parse_capture_size(args.capture_size)
+            capturer = ScreenCapturer(args.capture_dir, cap_w, cap_h)
+            capture_codes = parse_capture_buttons(args.capture_button)
+            capture_value = 1 if args.capture_on == "press" else 0
+            print(
+                f"Capturing {cap_w}x{cap_h} area around the pointer on "
+                f"{args.capture_on} of {args.capture_button} -> {args.capture_dir}",
+                file=sys.stderr,
+            )
+
+        def note_emitted(pairs, now):
+            if not capture_enabled:
+                return
+            for code, value in pairs:
+                if code in capture_codes and value == capture_value:
+                    pending_captures.append(
+                        (now + args.capture_delay_ms / 1000.0, button_name_for(code))
+                    )
+
+        def process_captures(now):
+            if not capture_enabled or not pending_captures:
+                return
+            pending_captures.sort(key=lambda item: item[0])
+            while pending_captures and pending_captures[0][0] <= now:
+                _, bname = pending_captures.pop(0)
+                try:
+                    path = capturer.capture(bname)
+                    print(f"Captured {path}", file=sys.stderr)
+                except Exception as exc:
+                    print(f"Capture failed: {exc}", file=sys.stderr)
+
+        def next_capture_due():
+            if not capture_enabled or not pending_captures:
+                return None
+            return min(item[0] for item in pending_captures)
+
         frame = []
         while True:
             now = time.monotonic()
+            process_captures(now)
             deadline = debouncer.next_deadline()
+            cap_due = next_capture_due()
+            if cap_due is not None and (deadline is None or cap_due < deadline):
+                deadline = cap_due
             timeout = None
             if deadline is not None:
                 if deadline <= now:
                     due = debouncer.tick(now)
+                    note_emitted(due, now)
                     emit_frame(ui, [(ecodes.EV_KEY, c, v) for c, v in due])
+                    process_captures(now)
                     continue
                 timeout = deadline - now
 
@@ -287,6 +540,7 @@ def run(args):
                 if ev.type == ecodes.EV_SYN:
                     if ev.code == ecodes.SYN_REPORT:
                         due = debouncer.tick(now)
+                        note_emitted(due, now)
                         frame.extend((ecodes.EV_KEY, c, v) for c, v in due)
                         emit_frame(ui, frame)
                         frame = []
@@ -298,8 +552,11 @@ def run(args):
                         frame.append((ev.type, ev.code, ev.value))
                 elif ev.type == ecodes.EV_KEY:
                     due = debouncer.tick(now)
+                    note_emitted(due, now)
                     frame.extend((ecodes.EV_KEY, c, v) for c, v in due)
-                    for c, v in debouncer.feed(ev.code, ev.value, now):
+                    emitted = debouncer.feed(ev.code, ev.value, now)
+                    note_emitted(emitted, now)
+                    for c, v in emitted:
                         frame.append((ecodes.EV_KEY, c, v))
                 elif ev.type == ecodes.EV_REL and ev.code in (
                     ecodes.REL_X,
@@ -372,6 +629,40 @@ def main(argv=None):
         help="shortcut for --smooth 3: smooths jittery tracking on bad surfaces",
     )
     parser.add_argument(
+        "--capture",
+        "--snapshot",
+        dest="capture_dir",
+        metavar="DIR",
+        help="capture a screenshot around the pointer into DIR when a "
+        "capture button is triggered",
+    )
+    parser.add_argument(
+        "--capture-button",
+        default="left",
+        metavar="BTN",
+        help="button(s) that trigger the capture, comma-separated or 'any' "
+        "(default: left)",
+    )
+    parser.add_argument(
+        "--capture-size",
+        default="240x160",
+        metavar="WxH",
+        help="size of the captured area around the pointer (default: 240x160)",
+    )
+    parser.add_argument(
+        "--capture-on",
+        choices=["press", "release"],
+        default="press",
+        help="trigger the capture on debounced press or release (default: press)",
+    )
+    parser.add_argument(
+        "--capture-delay-ms",
+        type=float,
+        default=0.0,
+        metavar="MS",
+        help="delay the screenshot after the trigger (default: 0)",
+    )
+    parser.add_argument(
         "--list",
         action="store_true",
         help="list matching mouse devices and exit",
@@ -383,6 +674,11 @@ def main(argv=None):
         args.smooth = 3
     if args.smooth < 0:
         parser.error("--smooth must be 0 or greater")
+    if args.capture_delay_ms < 0:
+        parser.error("--capture-delay-ms must be 0 or greater")
+    if args.capture_dir:
+        parse_capture_size(args.capture_size)
+        parse_capture_buttons(args.capture_button)
 
     if args.list:
         found = find_candidate_devices(args.name)

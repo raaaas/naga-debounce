@@ -3,7 +3,15 @@
 
 import unittest
 
-from mouse_debounce import ButtonDebouncer, MotionFilter, ecodes
+from mouse_debounce import (
+    ButtonDebouncer,
+    MotionFilter,
+    ecodes,
+    parse_capture_buttons,
+    parse_capture_size,
+    region_around,
+    snapshot_filename,
+)
 
 L = ecodes.BTN_LEFT
 R = ecodes.BTN_RIGHT
@@ -174,6 +182,55 @@ class TestMotionFilter(unittest.TestCase):
     def test_other_rel_codes_untouched(self):
         f = MotionFilter(3)
         self.assertEqual(f.feed(ecodes.REL_WHEEL, 1), 1)
+
+
+class TestCaptureHelpers(unittest.TestCase):
+    def test_region_centered(self):
+        self.assertEqual(region_around(500, 400, 240, 160, (0, 0, 1920, 1080)),
+                         (380, 320, 240, 160))
+
+    def test_region_clamped_to_screen_edges(self):
+        # top-left corner
+        self.assertEqual(region_around(10, 5, 240, 160, (0, 0, 1920, 1080)),
+                         (0, 0, 240, 160))
+        # bottom-right corner
+        self.assertEqual(region_around(1910, 1070, 240, 160, (0, 0, 1920, 1080)),
+                         (1680, 920, 240, 160))
+
+    def test_region_clamped_on_secondary_monitor(self):
+        self.assertEqual(
+            region_around(50, 50, 240, 160, (1920, 0, 1920, 1080)),
+            (1920, 0, 240, 160),
+        )
+
+    def test_region_shrinks_to_tiny_screen(self):
+        self.assertEqual(region_around(10, 10, 240, 160, (0, 0, 100, 80)),
+                         (0, 0, 100, 80))
+
+    def test_snapshot_filename(self):
+        import datetime
+        when = datetime.datetime(2026, 12, 21, 16, 5, 9, 123000)
+        self.assertEqual(
+            snapshot_filename("/tmp/shots", when, "left", 7),
+            "/tmp/shots/20261221-160509-123_007_left.png",
+        )
+
+    def test_parse_capture_size(self):
+        self.assertEqual(parse_capture_size("240x160"), (240, 160))
+        self.assertEqual(parse_capture_size("300X200"), (300, 200))
+        with self.assertRaises(SystemExit):
+            parse_capture_size("big")
+        with self.assertRaises(SystemExit):
+            parse_capture_size("0x10")
+
+    def test_parse_capture_buttons(self):
+        self.assertEqual(parse_capture_buttons("left"),
+                         {ecodes.BTN_LEFT})
+        self.assertEqual(parse_capture_buttons("left,middle"),
+                         {ecodes.BTN_LEFT, ecodes.BTN_MIDDLE})
+        self.assertIn(ecodes.BTN_EXTRA, parse_capture_buttons("any"))
+        with self.assertRaises(SystemExit):
+            parse_capture_buttons("nope")
 
 
 if __name__ == "__main__":
