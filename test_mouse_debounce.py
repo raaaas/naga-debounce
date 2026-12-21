@@ -6,6 +6,7 @@ import unittest
 from mouse_debounce import (
     ButtonDebouncer,
     MotionFilter,
+    capabilities_for_uinput,
     ecodes,
     parse_capture_buttons,
     parse_capture_size,
@@ -231,6 +232,40 @@ class TestCaptureHelpers(unittest.TestCase):
         self.assertIn(ecodes.BTN_EXTRA, parse_capture_buttons("any"))
         with self.assertRaises(SystemExit):
             parse_capture_buttons("nope")
+
+
+class FakeDevice:
+    def __init__(self):
+        self.caps = {
+            ecodes.EV_KEY: [ecodes.BTN_LEFT],
+            ecodes.EV_REL: [
+                ecodes.REL_X,
+                ecodes.REL_Y,
+                ecodes.REL_WHEEL,
+                ecodes.REL_WHEEL_HI_RES,
+                ecodes.REL_HWHEEL,
+                ecodes.REL_HWHEEL_HI_RES,
+            ],
+        }
+
+    def capabilities(self):
+        return {k: list(v) for k, v in self.caps.items()}
+
+
+class TestWheelCapabilities(unittest.TestCase):
+    def test_default_keeps_hi_res(self):
+        caps = capabilities_for_uinput(FakeDevice())
+        self.assertIn(ecodes.REL_WHEEL_HI_RES, caps[ecodes.EV_REL])
+        self.assertIn(ecodes.REL_HWHEEL_HI_RES, caps[ecodes.EV_REL])
+        self.assertIn(ecodes.REL_WHEEL, caps[ecodes.EV_REL])
+
+    def test_classic_strips_only_hi_res(self):
+        caps = capabilities_for_uinput(FakeDevice(), classic_wheel=True)
+        rels = set(caps[ecodes.EV_REL])
+        self.assertEqual(
+            rels,
+            {ecodes.REL_X, ecodes.REL_Y, ecodes.REL_WHEEL, ecodes.REL_HWHEEL},
+        )
 
 
 if __name__ == "__main__":

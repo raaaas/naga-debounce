@@ -89,6 +89,7 @@ If you replug the mouse, its `/dev/input/eventN` number may change — just reru
 | `--buttons LIST` | `left,right,middle,side,extra,forward,back,task` | Buttons to debounce |
 | `--smooth N` | `0` (off) | Moving-average window for X/Y motion |
 | `--surface-fix` | off | Shortcut for `--smooth 3` |
+| `--classic-wheel` | off | Forward only low-res wheel events (drop `REL_WHEEL_HI_RES`) — for apps that ignore high-resolution scrolling |
 | `--capture DIR` (alias `--snapshot DIR`) | off | Capture a screenshot around the cursor into `DIR` |
 | `--capture-button BTN` | `left` | Button(s) that trigger a capture: `left`, `right`, `middle`, `side`, `extra`, `forward`, `back`, comma-separated, or `any` |
 | `--capture-size WxH` | `240x160` | Size of the captured area around the cursor |
@@ -143,6 +144,8 @@ python3 -m unittest -v test_mouse_debounce
 - **Still double-clicking?** Increase the window: `--window-ms 45`.
 - **Fast double-clicks register as one click?** Decrease it: `--window-ms 20`.
 - **Cursor feels jittery or teleports on your desk?** Add `--surface-fix`.
+- **Scroll ignored in some apps?** Try `--classic-wheel` (some apps choke
+  on high-resolution wheel events; this sends only discrete `REL_WHEEL`).
 - **Gaming?** Keep `--smooth 0` (default) for zero motion processing.
 
 ## Limitations

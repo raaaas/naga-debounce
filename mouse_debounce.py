@@ -196,14 +196,19 @@ def pick_device(args):
     return dev
 
 
-def capabilities_for_uinput(dev):
+def capabilities_for_uinput(dev, classic_wheel=False):
     """Copy the physical device capabilities, minus ones uinput ignores."""
     caps = {}
     skip = {ecodes.EV_SYN, ecodes.EV_FF}
+    hi_res_rels = {ecodes.REL_WHEEL_HI_RES, ecodes.REL_HWHEEL_HI_RES}
     for etype, codes in dev.capabilities().items():
         if etype in skip:
             continue
-        caps[etype] = list(codes)
+        codes = list(codes)
+        if classic_wheel and etype == ecodes.EV_REL:
+            codes = [c for c in codes if c not in hi_res_rels]
+        if codes:
+            caps[etype] = codes
     return caps
 
 
@@ -442,7 +447,7 @@ def run(args):
     present = set(dev.capabilities().get(ecodes.EV_KEY, []))
     buttons = [b for b in buttons if b in present]
 
-    caps = capabilities_for_uinput(dev)
+    caps = capabilities_for_uinput(dev, classic_wheel=args.classic_wheel)
     ui = None
     grabbed = False
     try:
@@ -464,6 +469,7 @@ def run(args):
         print(
             f"Debouncing {len(buttons)} button(s), window {window_ms} ms"
             + (f", motion smoothing {args.smooth}-sample" if args.smooth > 1 else "")
+            + (", classic (low-res) wheel" if args.classic_wheel else "")
             + ". Press Ctrl+C to stop.",
             file=sys.stderr,
         )
@@ -558,6 +564,15 @@ def run(args):
                     note_emitted(emitted, now)
                     for c, v in emitted:
                         frame.append((ecodes.EV_KEY, c, v))
+                elif (
+                    args.classic_wheel
+                    and ev.type == ecodes.EV_REL
+                    and ev.code
+                    in (ecodes.REL_WHEEL_HI_RES, ecodes.REL_HWHEEL_HI_RES)
+                ):
+                    # Low-resolution REL_WHEEL/REL_HWHEEL stays; this drops
+                    # only the high-resolution companion event.
+                    pass
                 elif ev.type == ecodes.EV_REL and ev.code in (
                     ecodes.REL_X,
                     ecodes.REL_Y,
@@ -627,6 +642,12 @@ def main(argv=None):
         "--surface-fix",
         action="store_true",
         help="shortcut for --smooth 3: smooths jittery tracking on bad surfaces",
+    )
+    parser.add_argument(
+        "--classic-wheel",
+        action="store_true",
+        help="advertise/forward only low-res wheel events (drops "
+        "REL_WHEEL_HI_RES); try this if scroll is ignored in some apps",
     )
     parser.add_argument(
         "--capture",
