@@ -133,6 +133,35 @@ shots/20261221-165058-959_000_left.png
 Uses X11 (or XWayland) to read the pointer position and `mss` or Pillow to grab
 the image.
 
+## Autostart at login
+
+```bash
+# Install a per-user XDG autostart entry and start it right now
+./install-autostart.sh
+
+# Remove it again and stop the supervisor
+./install-autostart.sh --remove
+```
+
+This installs `~/.config/autostart/naga-debounce.desktop`, which runs
+`naga-debounce-autostart.sh` at login. The supervisor:
+
+- waits for the mouse if it is not ready yet at login,
+- restarts the fix automatically if the mouse is unplugged/replugged,
+- writes output to `${XDG_STATE_HOME:-~/.local/state}/naga-debounce.log`,
+- runs with `--surface-fix --classic-wheel` by default.
+
+Change the flags with `NAGA_DEBOUNCE_ARGS`, e.g.:
+
+```bash
+NAGA_DEBOUNCE_ARGS="--surface-fix --classic-wheel --capture shots" \
+    ./naga-debounce-autostart.sh
+```
+
+(When changing the autostart flags, edit the `Exec` line in
+`~/.config/autostart/naga-debounce.desktop` to set `NAGA_DEBOUNCE_ARGS=...`
+before the script path.)
+
 ## Tests
 
 ```bash
